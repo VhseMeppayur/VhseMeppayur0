@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GVHSS Meppayur — Smart Bell Control Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #050811;
+      --surface: rgba(15, 23, 42, 0.62);
+      --surface-elevated: rgba(23, 35, 62, 0.78);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-bright: rgba(255, 255, 255, 0.22);
+      --gold: #fbbf24;
+      --amber: #f59e0b;
+      --cyan: #22d3ee;
+      --violet: #a855f7;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-void);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Aurora Backdrop */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(34, 211, 238, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(251, 191, 36, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(168, 85, 247, 0.15), transparent 45%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.45;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 360px;
+      height: 360px;
+      background: rgba(245, 158, 11, 0.28);
+      top: -80px;
+      right: 8%;
+    }
+
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: rgba(34, 211, 238, 0.22);
+      bottom: -110px;
+      left: 6%;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -24px) scale(1.08); }
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      padding: 24px;
+      animation: screenIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ================= LOGIN SCREEN ================= */
+    .login-wrap {
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-panel {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--border-bright);
+      border-radius: 30px;
+      padding: 38px 32px;
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(34, 211, 238, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .brand-hero {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      background: linear-gradient(125deg, #ffffff 10%, #fde68a 52%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .brand-tagline {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .control-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: rgba(5, 8, 17, 0.78);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.22s ease;
+    }
+
+    .control-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.16);
+    }
+
+    .btn-glow {
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #ea580c 100%);
+      color: #090d16;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(245, 158, 11, 0.36);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      margin-top: 6px;
+    }
+
+    .btn-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px rgba(245, 158, 11, 0.5);
+    }
+
+    .err-text {
+      color: var(--rose);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      margin-top: 12px;
+      min-height: 18px;
+    }
+
+    /* ================= DASHBOARD ================= */
+    .dash-wrap {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .glass-box {
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 28px;
+    }
+
+    .header-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: linear-gradient(95deg, #ffffff 0%, #fde68a 45%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--emerald);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulseAnim 1.5s infinite;
+    }
+
+    @keyframes pulseAnim {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.75); opacity: 0.45; }
+    }
+
+    .btn-outline {
+      padding: 9px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--border-bright);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--cyan);
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 22px;
+    }
+
+    .micro-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .digital-clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: #ffffff;
+      text-shadow: 0 0 28px rgba(34, 211, 238, 0.24);
+    }
+
+    .ampm-tag {
+      font-size: 18px;
+      color: var(--gold);
+      margin-left: 6px;
+      font-weight: 700;
+    }
+
+    .date-line {
+      color: #7dd3fc;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .next-strip {
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: rgba(5, 8, 17, 0.55);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .countdown-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      font-weight: 700;
+    }
+
+    /* Switch Buttons */
+    .switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .switch-btn {
+      padding: 20px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: #ffffff;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .switch-btn:active {
+      transform: scale(0.97);
+    }
+
+    .switch-long {
+      background: linear-gradient(155deg, rgba(251, 191, 36, 0.22), rgba(234, 88, 12, 0.22));
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .switch-long:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 34px rgba(245, 158, 11, 0.28);
+    }
+
+    .switch-short {
+      background: linear-gradient(155deg, rgba(34, 211, 238, 0.2), rgba(59, 130, 246, 0.2));
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .switch-short:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 34px rgba(34, 211, 238, 0.25);
+    }
+
+    .switch-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .switch-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .live-banner {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 15px;
+      background: rgba(5, 8, 17, 0.65);
+      border: 1px solid var(--border);
+      color: var(--emerald);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Timetable Section */
+    .table-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .table-head h2 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .segment-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #090d16;
+      border-color: transparent;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
+    }
+
+    .composer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(5, 8, 17, 0.65);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .composer-bar input,
+    .composer-bar select {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .composer-bar input:focus,
+    .composer-bar select:focus {
+      border-color: var(--cyan);
+    }
+
+    .btn-create {
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #34d399, #10b981);
+      color: #052e16;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .btn-create:hover {
+      transform: translateY(-1px);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 14px;
+    }
+
+    .slot-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.22s ease;
+    }
+
+    .slot-card:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border-bright);
+      transform: translateY(-2px);
+    }
+
+    .slot-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slot-24 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .slot-12 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    .bell-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-long {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+    }
+
+    .badge-short {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .slot-desc {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .slot-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-action.edit:hover {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.5);
+      color: var(--cyan);
+    }
+
+    .btn-action.del:hover {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: var(--rose);
+    }
+
+    .ring-alert {
+      animation: ringGlow 0.65s infinite alternate !important;
+      border-color: var(--gold) !important;
+    }
+
+    @keyframes ringGlow {
+      from { box-shadow: 0 0 12px rgba(251, 191, 36, 0.35); }
+      to { box-shadow: 0 0 36px rgba(251, 191, 36, 0.9); }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <section id="loginScreen" class="screen login-wrap active">
+    <div class="login-panel">
+      <div class="pill-badge">Smart Bell Automation</div>
+      <h1 class="brand-hero">GVHSS Meppayur</h1>
+      <p class="brand-tagline">Sign in to access the VHSE Smart Bell Control Deck</p>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" class="control-input" placeholder="Enter username" required autocomplete="username" />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="control-input" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+
+        <button type="submit" class="btn-glow">Unlock Control Deck</button>
+        <div id="loginError" class="err-text"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= DASHBOARD SCREEN ================= -->
+  <section id="dashScreen" class="screen dash-wrap">
+    <header class="glass-box header-bar">
+      <div>
+        <h1 class="header-title">GVHSS Meppayur</h1>
+        <p class="header-sub">Higher Secondary (Vocational) Automated Bell System</p>
+      </div>
+      <div class="header-actions">
+        <div class="status-chip">
+          <span class="pulse-dot"></span>
+          <span id="profileBadge">AUTO SCHEDULE</span>
+        </div>
+        <button class="btn-outline" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="top-grid">
+      <!-- Clock & Next Bell -->
+      <div class="glass-box" id="clockBox">
+        <div class="micro-label">Real-Time Clock</div>
+        <div class="digital-clock">
+          <span id="clockTime">00:00:00</span><span id="clockAmPm" class="ampm-tag">AM</span>
+        </div>
+        <div id="clockDate" class="date-line">Loading date...</div>
+        <div class="next-strip">
+          <div>
+            <span style="color: var(--muted);">Next Bell:</span>
+            <strong id="nextBellText" style="color: var(--gold); margin-left: 6px;">--:--</strong>
+          </div>
+          <span id="countdownBadge" class="countdown-pill">--m --s</span>
+        </div>
+      </div>
+
+      <!-- Manual / Urgent Switch -->
+      <div class="glass-box" id="switchBox">
+        <div class="micro-label">Emergency / Manual Bell Switch</div>
+        <div class="switch-grid">
+          <button class="switch-btn switch-long" onclick="triggerBell('LONG', 'Manual Long Bell')">
+            <span style="font-size: 20px;">🔔🔔</span>
+            <span class="switch-title">LONG BELL</span>
+            <span class="switch-sub">Start / Lunch / End</span>
+          </button>
+
+          <button class="switch-btn switch-short" onclick="triggerBell('SHORT', 'Manual Short Bell')">
+            <span style="font-size: 20px;">🔔</span>
+            <span class="switch-title">SHORT BELL</span>
+            <span class="switch-sub">Period / Break</span>
+          </button>
+        </div>
+        <div id="bellBanner" class="live-banner">System Standby — Waiting for scheduled bell or manual switch</div>
+      </div>
+    </div>
+
+    <!-- Time-Only Schedule -->
+    <div class="glass-box">
+      <div class="table-head">
+        <h2>Bell Schedule (Time Only)</h2>
+        <div class="segment-group">
+          <button id="btnMonThu" class="seg-btn" onclick="setProfile('MON_THU')">MON – THU</button>
+          <button id="btnFri" class="seg-btn" onclick="setProfile('FRI')">FRIDAY</button>
+          <button class="btn-outline" onclick="resetSchedule()">Reset Default</button>
+        </div>
+      </div>
+
+      <div class="composer-bar">
+        <input type="time" id="newTime" required />
+        <select id="newType">
+          <option value="SHORT">Short Bell</option>
+          <option value="LONG">Long Bell</option>
+        </select>
+        <input type="text" id="newNote" placeholder="Label (e.g. Lunch Long Bell)" style="flex: 1; min-width: 170px;" />
+        <button class="btn-create" onclick="addSlot()">+ Add Time</button>
+      </div>
+
+      <div id="slotsContainer" class="slots-grid"></div>
+    </div>
+  </section>
+
+  <script>
+    const AUTH_USER = "VHSE";
+    const AUTH_PASS = "vhse123";
+
+    const DEFAULT_SCHEDULES = {
+      MON_THU: [
+        { id: 1, time: "08:40", type: "LONG", note: "School Start Long Bell" },
+        { id: 2, time: "09:40", type: "SHORT", note: "Period 1 End" },
+        { id: 3, time: "10:40", type: "SHORT", note: "Break Start" },
+        { id: 4, time: "10:55", type: "SHORT", note: "Period 2 Start" },
+        { id: 5, time: "11:55", type: "SHORT", note: "Period 3 End" },
+        { id: 6, time: "12:55", type: "LONG", note: "Lunch Long Bell" },
+        { id: 7, time: "13:45", type: "SHORT", note: "Afternoon Start" },
+        { id: 8, time: "14:40", type: "SHORT", note: "Period 5 End" },
+        { id: 9, time: "15:35", type: "SHORT", note: "Period 6 End" },
+        { id: 10, time: "16:40", type: "LONG", note: "School End Long Bell" }
+      ],
+      FRI: [
+        { id: 11, time: "08:40", type: "LONG", note: "Friday Start Long Bell" },
+        { id: 12, time: "09:35", type: "SHORT", note: "Period 1 End" },
+        { id: 13, time: "10:30", type: "SHORT", note: "Break Start" },
+        { id: 14, time: "10:40", type: "SHORT", note: "Period 2 Start" },
+        { id: 15, time: "11:35", type: "SHORT", note: "Period 3 End" },
+        { id: 16, time: "12:30", type: "LONG", note: "Friday Lunch Long Bell" },
+        { id: 17, time: "13:40", type: "SHORT", note: "Afternoon Start" },
+        { id: 18, time: "14:35", type: "SHORT", note: "Period 5 End" },
+        { id: 19, time: "15:30", type: "SHORT", note: "Period 6 End" },
+        { id: 20, time: "16:30", type: "LONG", note: "Friday End Long Bell" }
+      ]
+    };
+
+    let schedules = JSON.parse(localStorage.getItem("gvhss_bell_deck_v2")) || {
+      MON_THU: [...DEFAULT_SCHEDULES.MON_THU],
+      FRI: [...DEFAULT_SCHEDULES.FRI]
+    };
+
+    let activeProfile = (new Date().getDay() === 5) ? "FRI" : "MON_THU";
+    let firedMinuteKey = "";
+
+    function to12Hour(hm) {
+      const [hStr, mStr] = hm.split(":");
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12;
+      if (h === 0) h = 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value.trim();
+      const err = document.getElementById("loginError");
+
+      if (u === AUTH_USER && p === AUTH_PASS) {
+        err.textContent = "";
+        document.getElementById("loginScreen").classList.remove("active");
+        document.getElementById("dashScreen").classList.add("active");
+        syncProfileUI();
+        renderSlots();
+        tick();
+      } else {
+        err.textContent = "Invalid username or password.";
+      }
+    });
+
+    function logout() {
+      document.getElementById("dashScreen").classList.remove("active");
+      document.getElementById("loginScreen").classList.add("active");
+      document.getElementById("password").value = "";
+    }
+
+    function setProfile(profile) {
+      activeProfile = profile;
+      syncProfileUI();
+      renderSlots();
+      tick();
+    }
+
+    function syncProfileUI() {
+      document.getElementById("btnMonThu").classList.toggle("active", activeProfile === "MON_THU");
+      document.getElementById("btnFri").classList.toggle("active", activeProfile === "FRI");
+      document.getElementById("profileBadge").textContent =
+        activeProfile === "FRI" ? "FRIDAY PROFILE" : "MON–THU PROFILE";
+    }
+
+    function persistSlots() {
+      schedules[activeProfile].sort((a, b) => a.time.localeCompare(b.time));
+      localStorage.setItem("gvhss_bell_deck_v2", JSON.stringify(schedules));
+      renderSlots();
+      tick();
+    }
+
+    function addSlot() {
+      const timeVal = document.getElementById("newTime").value;
+      const typeVal = document.getElementById("newType").value;
+      const noteVal = document.getElementById("newNote").value.trim() ||
+        (typeVal === "LONG" ? "Long Bell" : "Short Bell");
+
+      if (!timeVal) {
+        alert("Please select a time.");
+        return;
+      }
+
+      schedules[activeProfile].push({
+        id: Date.now(),
+        time: timeVal,
+        type: typeVal,
+        note: noteVal
+      });
+
+      document.getElementById("newTime").value = "";
+      document.getElementById("newNote").value = "";
+      persistSlots();
+    }
+
+    function editSlot(id) {
+      const slot = schedules[activeProfile].find(item => item.id === id);
+      if (!slot) return;
+
+      const updatedTime = prompt("Enter new time in 24-hr HH:MM format (e.g. 09:35 or 14:30):", slot.time);
+      if (!updatedTime) return;
+
+      if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(updatedTime.trim())) {
+        alert("Invalid format. Use HH:MM (e.g. 08:40 or 16:30).");
+        return;
+      }
+
+      const updatedType = prompt("Bell type (LONG or SHORT):", slot.type);
+      const normType = (updatedType || slot.type).trim().toUpperCase();
+
+      slot.time = updatedTime.trim();
+      slot.type = normType === "LONG" ? "LONG" : "SHORT";
+      persistSlots();
+    }
+
+    function deleteSlot(id) {
+      schedules[activeProfile] = schedules[activeProfile].filter(item => item.id !== id);
+      persistSlots();
+    }
+
+    function resetSchedule() {
+      const label = activeProfile === "FRI" ? "Friday" : "Mon–Thu";
+      if (confirm(`Reset ${label} schedule to default times?`)) {
+        schedules[activeProfile] = [...DEFAULT_SCHEDULES[activeProfile]];
+        persistSlots();
+      }
+    }
+
+    function renderSlots() {
+      const container = document.getElementById("slotsContainer");
+      const list = schedules[activeProfile] || [];
+      container.innerHTML = "";
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="color: var(--muted); font-size: 14px;">No bell times configured. Use "+ Add Time" above.</p>`;
+        return;
+      }
+
+      list.forEach(slot => {
+        const card = document.createElement("div");
+        card.className = "slot-card";
+        const isLong = slot.type === "LONG";
+
+        card.innerHTML = `
+          <div class="slot-top">
+            <div>
+              <div class="slot-24">${slot.time}</div>
+              <div class="slot-12">${to12Hour(slot.time)}</div>
+            </div>
+            <span class="bell-badge ${isLong ? "badge-long" : "badge-short"}">${isLong ? "LONG BELL" : "SHORT BELL"}</span>
+          </div>
+          <div class="slot-desc">${slot.note}</div>
+          <div class="slot-btns">
+            <button class="btn-action edit" onclick="editSlot(${slot.id})">Edit</button>
+            <button class="btn-action del" onclick="deleteSlot(${slot.id})">Delete</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function playChime(isLong) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (isLong ? 1.5 : 0.6));
+      } catch (_) {}
+    }
+
+    function triggerBell(type, reason) {
+      const banner = document.getElementById("bellBanner");
+      const box = document.getElementById("switchBox");
+      const isLong = type === "LONG";
+
+      banner.textContent = `BELL RINGING (${isLong ? "LONG" : "SHORT"}) — ${reason}`;
+      box.classList.add("ring-alert");
+      playChime(isLong);
+
+      // Hook for ESP32 WebServer endpoint:
+      // fetch(`/bell?type=${type}`).catch(() => {});
+
+      setTimeout(() => {
+        box.classList.remove("ring-alert");
+        banner.textContent = `Completed (${isLong ? "LONG" : "SHORT"}) — ${reason}`;
+      }, isLong ? 5000 : 2500);
+    }
+
+    function updateCountdown(now, nextTimeStr) {
+      const badge = document.getElementById("countdownBadge");
+      if (!nextTimeStr) {
+        badge.textContent = "--";
+        return;
+      }
+      const [nh, nm] = nextTimeStr.split(":").map(Number);
+      const target = new Date(now);
+      target.setHours(nh, nm, 0, 0);
+      if (target <= now) {
+        target.setDate(target.getDate() + 1);
+      }
+      const diffSec = Math.max(0, Math.floor((target - now) / 1000));
+      const hrs = Math.floor(diffSec / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+      const secs = diffSec % 60;
+      badge.textContent = hrs > 0
+        ? `in ${hrs}h ${mins}m`
+        : `in ${mins}m ${String(secs).padStart(2, "0")}s`;
+    }
+
+    function tick() {
+      const now = new Date();
+      const h24 = String(now.getHours()).padStart(2, "0");
+      const m = String(now.getMinutes()).padStart(2, "0");
+      const s = String(now.getSeconds()).padStart(2, "0");
+
+      let h12 = now.getHours() % 12;
+      if (h12 === 0) h12 = 12;
+      const ampm = now.getHours() >= 12 ? "PM" : "AM";
+
+      document.getElementById("clockTime").textContent = `${String(h12).padStart(2, "0")}:${m}:${s}`;
+      document.getElementById("clockAmPm").textContent = ampm;
+      document.getElementById("clockDate").textContent = now.toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+
+      const currentHM = `${h24}:${m}`;
+      const dayList = schedules[activeProfile] || [];
+      const key = `${now.toDateString()}_${currentHM}`;
+
+      if (s === "00" && key !== firedMinuteKey) {
+        const hit = dayList.find(item => item.time === currentHM);
+        if (hit) {
+          firedMinuteKey = key;
+          triggerBell(hit.type, `${to12Hour(hit.time)} — ${hit.note}`);
+        }
+      }
+
+      const nextSlot = dayList.find(item => item.time > currentHM) || dayList[0];
+      const nextTextEl = document.getElementById("nextBellText");
+      if (nextSlot) {
+        nextTextEl.textContent = `${to12Hour(nextSlot.time)} (${nextSlot.type})`;
+        updateCountdown(now, nextSlot.time);
+      } else {
+        nextTextEl.textContent = "None";
+        updateCountdown(now, null);
+      }
+    }
+
+    syncProfileUI();
+    renderSlots();
+    setInterval(tick, 1000);
+    tick();
+  </script>
+</body>
+</html>
+

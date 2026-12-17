@@ -837,17 +837,20 @@
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script>
     // ==========================================================
-    // INBUILT CREDENTIALS & MQTT CONFIG (NOT SHOWN ON SCREEN)
+    // 1. INBUILT CREDENTIALS & MQTT CONFIG (NOT SHOWN ON SCREEN)
     // ==========================================================
     const AUTH_USER = "VHSE";
     const AUTH_PASS = "vhse123";
 
     const MQTT_BROKER_URL = "wss://d9fe8fce.ala.us-east-1.emqxsl.com:8084/mqtt";
     const MQTT_USER = "vhse";
-    const MQTT_PASS = "YOUR_EMQX_PASSWORD"; // ഇവിടെ നിങ്ങളുടെ EMQX പാസ്‌വേഡ് നൽകുക
+    const MQTT_PASS = "vhse123";
     const TOPIC_CMD = "vhse/meppayur/bell/cmd";
     const TOPIC_STATUS = "vhse/meppayur/bell/status";
 
+    // ==========================================================
+    // 2. DEFAULT BELL SCHEDULES (MON-THU & FRIDAY)
+    // ==========================================================
     const DEFAULT_SCHEDULES = {
       MON_THU: [
         { id: 1, time: "08:40", type: "LONG", note: "School Start Long Bell" },
@@ -884,6 +887,9 @@
     let firedMinuteKey = "";
     let mqttClient = null;
 
+    // ==========================================================
+    // 3. SCREEN NAVIGATION & AUTHENTICATION
+    // ==========================================================
     function openScreen(screenId) {
       document.querySelectorAll(".screen").forEach(sc => sc.classList.remove("active"));
       document.getElementById(screenId).classList.add("active");
@@ -920,6 +926,9 @@
       openScreen("loginScreen");
     }
 
+    // ==========================================================
+    // 4. SCHEDULE MANAGEMENT
+    // ==========================================================
     function setProfile(profile) {
       activeProfile = profile;
       syncProfileUI();
@@ -1030,6 +1039,9 @@
       });
     }
 
+    // ==========================================================
+    // 5. BELL TRIGGER & REAL-TIME CLOCK
+    // ==========================================================
     function playChime(isLong) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1132,7 +1144,9 @@
       }
     }
 
-    /* ================= MQTT LOGIC (PAGE 3 - LOG ONLY) ================= */
+    // ==========================================================
+    // 6. MQTT CLIENT LOGIC (PAGE 3 - LOG ONLY)
+    // ==========================================================
     function logMqtt(msg) {
       const logBox = document.getElementById("mqttLogBox");
       const ts = new Date().toLocaleTimeString();
@@ -1158,21 +1172,23 @@
       }
 
       setMqttBadge(false, "MQTT: Connecting...");
-      logMqtt("Connecting to MQTT broker...");
+      logMqtt("Connecting to EMQX Cloud WSS 8084...");
 
       const opts = {
         clientId: "gvhss_bell_" + Math.random().toString(16).slice(2, 10),
+        username: MQTT_USER,
+        password: MQTT_PASS,
+        protocolVersion: 4,
         clean: true,
+        connectTimeout: 10000,
         reconnectPeriod: 4000
       };
-      if (MQTT_USER) opts.username = MQTT_USER;
-      if (MQTT_PASS) opts.password = MQTT_PASS;
 
       mqttClient = mqtt.connect(MQTT_BROKER_URL, opts);
 
       mqttClient.on("connect", () => {
         setMqttBadge(true, "MQTT: Connected");
-        logMqtt("Connected to MQTT broker.");
+        logMqtt("Connected to EMQX Cloud broker.");
         mqttClient.subscribe(TOPIC_STATUS, { qos: 1 }, (err) => {
           if (!err) logMqtt(`Subscribed to ${TOPIC_STATUS}`);
         });
@@ -1180,7 +1196,7 @@
 
       mqttClient.on("reconnect", () => {
         setMqttBadge(false, "MQTT: Reconnecting...");
-        logMqtt("Reconnecting to MQTT broker...");
+        logMqtt("Reconnecting to EMQX Cloud broker...");
       });
 
       mqttClient.on("error", (err) => {

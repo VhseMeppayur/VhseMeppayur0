@@ -671,24 +671,18 @@
       to { box-shadow: 0 0 36px rgba(251, 191, 36, 0.9); }
     }
 
-    /* MQTT Page 3 Styling */
-    .mqtt-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
+    /* MQTT Page 3 Styling (Log Only) */
     .mqtt-cmd-row {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-top: 12px;
+      margin-bottom: 12px;
       align-items: center;
+      justify-content: space-between;
     }
 
     .log-box {
-      margin-top: 14px;
+      margin-top: 8px;
       background: rgba(5, 8, 17, 0.75);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -696,7 +690,7 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       color: #cbd5e1;
-      max-height: 210px;
+      height: 260px;
       overflow-y: auto;
       white-space: pre-line;
     }
@@ -811,12 +805,12 @@
     </div>
   </section>
 
-  <!-- ================= PAGE 3: MQTT SERVER CONFIGURATION & STATUS ================= -->
+  <!-- ================= PAGE 3: MQTT LIVE MONITOR (LOG ONLY) ================= -->
   <section id="mqttScreen" class="screen dash-wrap">
     <header class="glass-box header-bar">
       <div>
         <h1 class="header-title">MQTT Server</h1>
-        <p class="header-sub">EMQX Cloud TLS (WSS 8084) • Broker Connection &amp; Live Monitor</p>
+        <p class="header-sub">Live Connection &amp; Event Log</p>
       </div>
       <div class="header-actions">
         <div class="status-chip">
@@ -829,24 +823,12 @@
     </header>
 
     <div class="glass-box">
-      <div class="micro-label">EMQX Cloud Connection Details</div>
-      <div class="mqtt-grid">
-        <div class="field" style="margin-bottom: 0;">
-          <label for="mqttBrokerDisplay">Broker Host (WSS 8084)</label>
-          <input id="mqttBrokerDisplay" type="text" class="control-input" value="wss://d9fe8fce.ala.us-east-1.emqxsl.com:8084/mqtt" readonly />
-        </div>
-        <div class="field" style="margin-bottom: 0;">
-          <label for="mqttUserInput">Username</label>
-          <input id="mqttUserInput" type="text" class="control-input" placeholder="Enter EMQX username" />
-        </div>
-        <div class="field" style="margin-bottom: 0;">
-          <label for="mqttPassInput">Password</label>
-          <input id="mqttPassInput" type="password" class="control-input" placeholder="Enter EMQX password" />
-        </div>
-      </div>
       <div class="mqtt-cmd-row">
-        <button type="button" class="btn-create" onclick="saveAndConnectMqtt()">Save &amp; Connect MQTT</button>
-        <span id="espStatusLabel" style="font-size: 13px; color: var(--cyan); font-weight: 700;">ESP32 Status: Waiting...</span>
+        <div class="micro-label" style="margin-bottom: 0;">MQTT Activity Log</div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <span id="espStatusLabel" style="font-size: 13px; color: var(--cyan); font-weight: 700;">ESP32 Status: Waiting...</span>
+          <button type="button" class="btn-outline" onclick="connectMqttClient()">Reconnect</button>
+        </div>
       </div>
       <div id="mqttLogBox" class="log-box">MQTT server monitor ready.</div>
     </div>
@@ -854,10 +836,15 @@
 
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script>
+    // ==========================================================
+    // INBUILT CREDENTIALS & MQTT CONFIG (NOT SHOWN ON SCREEN)
+    // ==========================================================
     const AUTH_USER = "VHSE";
     const AUTH_PASS = "vhse123";
 
     const MQTT_BROKER_URL = "wss://d9fe8fce.ala.us-east-1.emqxsl.com:8084/mqtt";
+    const MQTT_USER = "vhse";
+    const MQTT_PASS = "YOUR_EMQX_PASSWORD"; // ഇവിടെ നിങ്ങളുടെ EMQX പാസ്‌വേഡ് നൽകുക
     const TOPIC_CMD = "vhse/meppayur/bell/cmd";
     const TOPIC_STATUS = "vhse/meppayur/bell/status";
 
@@ -1145,7 +1132,7 @@
       }
     }
 
-    /* ================= MQTT LOGIC (PAGE 3) ================= */
+    /* ================= MQTT LOGIC (PAGE 3 - LOG ONLY) ================= */
     function logMqtt(msg) {
       const logBox = document.getElementById("mqttLogBox");
       const ts = new Date().toLocaleTimeString();
@@ -1170,25 +1157,22 @@
         try { mqttClient.end(true); } catch (_) {}
       }
 
-      const username = document.getElementById("mqttUserInput").value.trim();
-      const password = document.getElementById("mqttPassInput").value;
-
       setMqttBadge(false, "MQTT: Connecting...");
-      logMqtt("Connecting to EMQX Cloud WSS 8084...");
+      logMqtt("Connecting to MQTT broker...");
 
       const opts = {
         clientId: "gvhss_bell_" + Math.random().toString(16).slice(2, 10),
         clean: true,
         reconnectPeriod: 4000
       };
-      if (username) opts.username = username;
-      if (password) opts.password = password;
+      if (MQTT_USER) opts.username = MQTT_USER;
+      if (MQTT_PASS) opts.password = MQTT_PASS;
 
       mqttClient = mqtt.connect(MQTT_BROKER_URL, opts);
 
       mqttClient.on("connect", () => {
         setMqttBadge(true, "MQTT: Connected");
-        logMqtt("Connected to EMQX Cloud broker.");
+        logMqtt("Connected to MQTT broker.");
         mqttClient.subscribe(TOPIC_STATUS, { qos: 1 }, (err) => {
           if (!err) logMqtt(`Subscribed to ${TOPIC_STATUS}`);
         });
@@ -1196,6 +1180,7 @@
 
       mqttClient.on("reconnect", () => {
         setMqttBadge(false, "MQTT: Reconnecting...");
+        logMqtt("Reconnecting to MQTT broker...");
       });
 
       mqttClient.on("error", (err) => {
@@ -1205,6 +1190,7 @@
 
       mqttClient.on("offline", () => {
         setMqttBadge(false, "MQTT: Offline");
+        logMqtt("MQTT offline.");
       });
 
       mqttClient.on("message", (topic, payload) => {
@@ -1215,17 +1201,6 @@
         }
       });
     }
-
-    function saveAndConnectMqtt() {
-      localStorage.setItem("gvhss_mqtt_user", document.getElementById("mqttUserInput").value.trim());
-      localStorage.setItem("gvhss_mqtt_pass", document.getElementById("mqttPassInput").value);
-      connectMqttClient();
-    }
-
-    const savedMqttUser = localStorage.getItem("gvhss_mqtt_user");
-    const savedMqttPass = localStorage.getItem("gvhss_mqtt_pass");
-    if (savedMqttUser) document.getElementById("mqttUserInput").value = savedMqttUser;
-    if (savedMqttPass) document.getElementById("mqttPassInput").value = savedMqttPass;
 
     syncProfileUI();
     renderSlots();
